@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from norms import l1, l2, linf, norms, unit
+from frontend.norms import l1, l2, linf, norms, unit
 
 X = [0.3, -0.4, 0.0, 0.0]  # the frame from atoms 1, 2 and 4
 

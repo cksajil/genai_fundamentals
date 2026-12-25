@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from errors import count_errors, count_matches
+from scorer.errors import count_errors, count_matches
 
 
 # Exact values from the atoms
