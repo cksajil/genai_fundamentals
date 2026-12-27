@@ -15,7 +15,7 @@ def shared_prefix_len(a: Sequence[int], b: Sequence[int]) -> int:
     """
     X = len(a)
     Y = len(b)
-    N = min([X, Y])
+    N = min(X, Y)
     result = 0
     for i in range(N):
         if a[i] == b[i]:
@@ -23,7 +23,4 @@ def shared_prefix_len(a: Sequence[int], b: Sequence[int]) -> int:
         else:
             break
 
-    # TODO 1: decide how many slots can be compared (the lists may differ in length)
-    # TODO 2: walk from slot 0 and stop at the first difference
-    # TODO 3: return the number of matching slots
     return result

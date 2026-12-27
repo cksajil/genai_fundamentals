@@ -36,6 +36,8 @@ Each module keeps its tests beside the code, as `test_<module>.py`.
 | Error types for edit distance | `scorer/errors.py` | 9 passing |
 | Causal mask | `minigpt/mask.py` | passing |
 | Vocabulary and lookup | `tokenizer/vocab.py` | in progress |
+| `prompt_cache/` | Prompt caching: shared prefix length | — |
+| Shared prefix length | `prompt_cache/shared_prefix.py` | 7 passing |
 
 Components are added one at a time; an entry appears here only once its tests pass.
 
