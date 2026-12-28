@@ -8,6 +8,18 @@ from typing import List, NamedTuple, Optional
 
 import numpy as np
 
+from frontend.energy_gate import (
+    apply_hangover,
+    find_endpoint,
+    ms_to_frames,
+    noise_floor_db,
+    skipped_fraction,
+    speech_mask,
+    threshold_db,
+    turn_timing,
+)
+from frontend.frame_rms import frame_rms, frame_signal, rms_to_db
+
 
 class GateConfig(NamedTuple):
     """One way of deciding that a turn is over.
@@ -71,12 +83,37 @@ def run_config(samples: np.ndarray, sr: int, hop: int, frame_len: int, cfg: Gate
     Raises:
         ValueError: if samples is not 1-D, or hop or frame_len is not positive.
     """
-    # TODO
-    raise NotImplementedError
+    if samples.ndim != 1:
+        raise ValueError("Samples not 1D")
+    if hop <= 0 or frame_len <= 0:
+        raise ValueError("Negative parameters")
+
+    sig_frames = frame_signal(samples, frame_len, hop)
+    db = rms_to_db(frame_rms(sig_frames))
+
+    if cfg.fixed_threshold_db is not None:
+        threshold = cfg.fixed_threshold_db
+    else:
+        threshold = threshold_db(noise_floor_db(db), margin_db=cfg.margin_db)
+
+    mask = speech_mask(db, threshold)
+
+    hang_frames = ms_to_frames(cfg.hangover_ms, hop, sr)
+    gated = apply_hangover(mask, hang_frames)
+
+    wait_frames = ms_to_frames(cfg.wait_ms, hop, sr)
+
+    return turn_timing(gated, wait_frames, hop, sr)
 
 
-def compare(clips: List[np.ndarray], sr: int, hop: int, frame_len: int,
-            mine: GateConfig, baseline: GateConfig) -> Bench:
+def compare(
+    clips: List[np.ndarray],
+    sr: int,
+    hop: int,
+    frame_len: int,
+    mine: GateConfig,
+    baseline: GateConfig,
+) -> Bench:
     """Run both configurations over every clip and average.
 
     A clip where a configuration never ends the turn counts as a cut-off
@@ -95,5 +132,38 @@ def compare(clips: List[np.ndarray], sr: int, hop: int, frame_len: int,
     Raises:
         ValueError: if clips is empty.
     """
-    # TODO
-    raise NotImplementedError
+    n = len(clips)
+    if n == 0:
+        raise ValueError("Empty clips")
+
+    delays_mine, delays_base = [], []
+    cuts_mine, cuts_base = 0, 0
+
+    for clip in clips:
+        t_mine = run_config(clip, sr, hop, frame_len, mine)
+        t_base = run_config(clip, sr, hop, frame_len, baseline)
+
+        if t_mine.delay is not None:
+            delays_mine.append(t_mine.delay)
+        if t_mine.cut_off or t_mine.end_time is None:
+            cuts_mine += 1
+
+        if t_base.delay is not None:
+            delays_base.append(t_base.delay)
+        if t_base.cut_off or t_base.end_time is None:
+            cuts_base += 1
+
+    mean_delay_mine = np.mean(delays_mine)
+    mean_delay_base = np.mean(delays_base)
+    mean_saving = mean_delay_base - mean_delay_mine
+    cutoff_rate_mine = cuts_mine / n
+    cutoff_rate_base = cuts_base / n
+
+    return Bench(
+        n,
+        mean_delay_mine,
+        mean_delay_base,
+        mean_saving,
+        cutoff_rate_mine,
+        cutoff_rate_base,
+    )
