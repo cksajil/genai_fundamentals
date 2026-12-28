@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from frontend.skipped_fraction_scaffold import skipped_fraction
+from frontend.energy_gate import skipped_fraction
 
 
 def test_all_speech_skips_nothing():

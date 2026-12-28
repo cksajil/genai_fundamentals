@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from frontend.turn_timing_scaffold import turn_timing
+from frontend.energy_gate import turn_timing
 
 M = lambda s: np.array([c == "1" for c in s], dtype=bool)
 HOP, SR = 160, 16000  # 10 ms per frame

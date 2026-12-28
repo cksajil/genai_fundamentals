@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from frontend.find_endpoint_scaffold import find_endpoint
+from frontend.energy_gate import find_endpoint
 
 M = lambda s: np.array([c == "1" for c in s], dtype=bool)
 

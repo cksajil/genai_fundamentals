@@ -1,6 +1,6 @@
 import pytest
 
-from frontend.ms_to_frames_scaffold import ms_to_frames
+from frontend.energy_gate import ms_to_frames
 
 
 def test_exact_division_is_not_rounded_up():
