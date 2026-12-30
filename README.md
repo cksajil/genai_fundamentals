@@ -1,65 +1,59 @@
 # genai_fundamentals
 
-From-scratch implementations of the pieces that make up modern language and speech
-systems. Every piece is small enough to read in one sitting, written without copying a
-reference implementation, and covered by tests that include at least one property the
-maths forces to be true.
+Small, tested building blocks for language and speech AI, designed and written from
+scratch. One project at a time, each aimed at a real problem and a number that can be
+checked.
 
-The goal is not another library. It is to be able to open any part of a transformer or a
-speech front end and say exactly what each line does and why it is there.
+## Current project: leakage audit for Malayalam test sets
 
-## Why from scratch
+**Problem.** If sentences in a test set also appear in the training set, with small
+changes, the reported error of a model looks better than it really is. An exact match
+search misses copies that differ only in spacing, punctuation or how a letter is encoded.
 
-A working pipeline can be assembled without understanding it. Rewriting each component
-against a test that fails when the idea is wrong leaves no room for that. Where a
-component already exists in NumPy, PyTorch or JAX, the test compares against it.
+**Goal.** Report how many test sentences have a near-copy in the training set, compared
+with what exact matching finds.
 
-## Layout
+**How it works**
 
-| Folder | What is in it | Built on |
+```text
+sentence -> clean text -> 3-letter pieces -> compare the pieces -> leakage rate
+```
+
+| Block | What it does | Status |
 | --- | --- | --- |
-| `tokenizer/` | Vocabulary lookup, encode and decode, special tokens | — |
-| `minigpt/` | Transformer internals: causal masking, attention | JAX |
-| `frontend/` | Speech front end: vector norms, frame RMS, energy gating, hangover | NumPy |
-| `scorer/` | Evaluation metrics for ASR and generated text | — |
+| Clean and cut | Turns a sentence into a set of 3-letter pieces | Done: `leakage/text_pieces.py` |
+| Exact audit | Compares test sentences with training sentences | Next |
+| Fast search | Finds likely copies with MinHash, without comparing every pair | Planned |
 
-Each module keeps its tests beside the code, as `test_<module>.py`.
+There is no leakage result yet. It will be added here once the exact audit has run on
+real data.
 
-## Status
+## Example
 
-| Component | File | Tests |
-| --- | --- | --- |
-| Vector norms (L1, L2, L∞, unit) | `frontend/norms.py` | 8 passing |
-| Frame RMS and dB conversion | `frontend/frame_rms.py` | 17 passing |
-| Energy gate, threshold mask | `frontend/energy_gate.py` | 7 passing |
-| Hangover | `frontend/energy_gate.py` | 9 passing |
-| Error types for edit distance | `scorer/errors.py` | 9 passing |
-| Causal mask | `minigpt/mask.py` | passing |
-| Vocabulary and lookup | `tokenizer/vocab.py` | in progress |
-| `prompt_cache/` | Prompt caching: shared prefix length | — |
-| Shared prefix length | `prompt_cache/shared_prefix.py` | 7 passing |
+```python
+from leakage.text_pieces import text_to_pieces
 
-Components are added one at a time; an entry appears here only once its tests pass.
+text_to_pieces("അവൻ വന്നു.")
+# {'അവൻ', 'വൻവ', 'ൻവന്', 'വന്നു'}
+```
 
-## Running the tests
+Spaces and punctuation are ignored, and different encodings of the same letter give the
+same pieces.
+
+## Run the tests
 
 ```bash
-pip install pytest numpy jax
+pip install pytest
 python -m pytest -q
 ```
 
-A single module:
+## Earlier work
 
-```bash
-python -m pytest frontend/test_norms.py -q
-```
-
-## Notes on scope
-
-These are teaching-grade implementations: clear over fast, no batching tricks, no fused
-kernels. They are meant to be read, tested and reasoned about, not deployed.
+Earlier exercises (speech front end, tokenizer lookup, causal mask, error counting and
+prompt caching) are kept under the tag
+[`archive-dec-2026`](https://github.com/cksajil/genai_fundamentals/tree/archive-dec-2026).
 
 ## Author
 
-Sajil C K — [intuitivetutorial.com](https://intuitivetutorial.com) ·
+Sajil C K: [intuitivetutorial.com](https://intuitivetutorial.com) ·
 [LinkedIn](https://linkedin.com/in/sajilck) · [GitHub](https://github.com/cksajil)
